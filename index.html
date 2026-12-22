@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strange Folio</title>
+<meta name="claude:search" content="Website of the art book series Strange Folio, in German and English. Visitors tap a book spine on a shelf and the whole page changes to that volume's colours, letter artwork and figure. Bold poster look with giant letters; also covers the idea, themed collections, a note to museums and legal pages. A publisher landing page or book series microsite.">
+<meta name="description" content="Strange Folio: große Bildbände über Zeichner, Träumer und Naturforscher. Viele Bilder, wenig Worte. / Large art books on illustrators, dreamers and naturalists.">
+<!-- Vor dem Start löschen: hält Suchmaschinen fern, solange die Seite ein Entwurf ist -->
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Strange Folio">
+<meta property="og:description" content="Viele Bilder. Wenig Worte.">
+<meta property="og:image" content="https://strangefolio.de/img/share.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="logo.css">
+<style>
+/* Farben wechseln mit dem gewählten Band: --bg Grund, --le Schrift, --st Strich, --tx Text auf dem Grund */
+@font-face{font-family:Gasoek;src:url(fonts/GasoekOne-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Schibsted;src:url(fonts/SchibstedGrotesk-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Schibsted;font-weight:700;src:url(fonts/SchibstedGrotesk-Bold.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#0b3325;--le:#ff9f1a;--st:#06261a;--tx:#fff;--pad:max(16px,4vw)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 Schibsted,system-ui,sans-serif;overflow-x:clip;transition:background .35s}
+html[lang=de] [data-l=en],html[lang=en] [data-l=de]{display:none!important}
+a{color:inherit;text-underline-offset:.2em}img{max-width:100%;height:auto;display:block}
+h2{font:400 clamp(34px,6.4vw,76px)/1 Gasoek,Impact,sans-serif;margin:0;text-wrap:balance}
+p{margin:0;max-width:60ch}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.band{padding:clamp(56px,9vw,120px) var(--pad)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{display:flex;align-items:center;gap:clamp(14px,3vw,32px);padding:0 var(--pad);height:56px;font-weight:700;font-size:15px}
+nav a{text-decoration:none;line-height:44px}nav a:hover{text-decoration:underline}
+nav .lang{margin-left:auto;display:flex}nav .lang button{width:44px;height:44px;opacity:.65}nav .lang [aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.35em}
+.hero{position:relative;height:calc(100svh - 56px - 268px);min-height:330px;max-height:860px;margin:0 var(--pad)}
+.word{position:absolute;inset:0;margin:0;background:var(--le) var(--fill,none) 50% 40%/cover;-webkit-mask:var(--tall) 0 0/100% 100% no-repeat;mask:var(--tall) 0 0/100% 100% no-repeat}
+.fig{position:absolute;right:0;bottom:-10px;width:64%;height:62%;object-fit:contain;object-position:100% 100%;filter:drop-shadow(0 0 1px var(--st)) drop-shadow(0 0 1px var(--st));transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.swap .fig{opacity:0;transform:translateY(26px)}
+@media (min-width:760px){.hero{height:calc(100svh - 56px - 300px)}.word{-webkit-mask-image:var(--wide);mask-image:var(--wide)}.fig{width:44%;height:88%;right:3%}}
+.shelf{position:relative;margin-top:26px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.shelf::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:flex-end;gap:3px;width:max-content;min-width:100%;padding:16px var(--pad) 0;border-bottom:12px solid var(--le);transition:border-color .35s}
+.sp{flex:1 0 54px;height:236px;display:flex;align-items:center;justify-content:space-between;writing-mode:vertical-rl;padding:14px 0;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 1px #ffffff38,inset 7px 0 9px -7px #ffffff70,inset -9px 0 10px -8px #0009;transition:box-shadow .2s}
+.sp:hover{box-shadow:inset 0 0 0 2px currentColor}
+.sp img{height:176px;width:72%;max-width:44px}.sp i{font-style:normal;font-weight:700;font-size:13px}
+.sp[aria-pressed=true]{box-shadow:inset 0 0 0 3px currentColor}
+</style>
+<nav>
+  <a href="#regal"><span data-l="de">Regal</span><span data-l="en">Shelf</span></a>
+  <a href="#idee"><span data-l="de">Idee</span><span data-l="en">Idea</span></a>
+  <a href="#collections">Collections</a>
+  <a href="#museen"><span data-l="de">Museen</span><span data-l="en">Museums</span></a>
+  <span class="lang"><button id="lang-de" aria-pressed="true" aria-label="Deutsch">DE</button><button id="lang-en" aria-pressed="false" aria-label="English">EN</button></span>
+</nav>
+<header class="hero" id="hero">
+  <h1 class="word" role="img" aria-label="Strange Folio"></h1>
+  <img class="fig" id="fig" src="img/fig-001.webp" alt="">
+</header>
+<div class="shelf" id="regal"><div class="row" id="row"></div></div>
+
+<style>
+.vol .in{display:grid;gap:32px clamp(32px,6vw,96px);align-items:center}
+.vol img{width:min(100%,520px);aspect-ratio:760/1075;box-shadow:0 24px 50px #0006;margin:auto}
+.vol h2{margin:10px 0 22px;overflow-wrap:anywhere}.vol .no{font-weight:700}
+.vol .lead{font-size:clamp(21px,2.6vw,30px);line-height:1.3;max-width:24ch;margin-bottom:24px}
+.go{display:flex;gap:10px;margin-top:32px}.go button{height:48px;padding:0 20px;font-weight:700;background:var(--le);color:var(--st)}.go button:hover{filter:brightness(1.1)}
+@media (min-width:760px){.vol .in{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+</style>
+<section class="band vol" id="band" aria-live="polite"><div class="in">
+  <img id="cover" src="img/cover-001.webp" alt="" width="760" height="1075">
+  <div>
+    <p class="no" id="no"></p><h2 id="artist"></h2><p class="lead" id="lead"></p>
+    <p><span data-l="de">In Vorbereitung. Das Cover ist ein Entwurf.</span><span data-l="en">In preparation. The cover is a draft.</span></p>
+    <div class="go"><button id="prev"><span data-l="de">Zurück</span><span data-l="en">Previous</span></button><button id="next"><span data-l="de">Nächster Band</span><span data-l="en">Next volume</span></button></div>
+  </div>
+</div></section>
+
+<style>
+.idea{background:var(--le);color:var(--st);transition:background .35s}
+.idea .top{display:grid;gap:28px clamp(32px,6vw,96px)}.idea p{font-size:clamp(18px,1.7vw,21px)}.idea p+p{margin-top:1em}
+.num{display:grid;gap:28px;margin:clamp(40px,6vw,72px) 0 0;padding:0}.num div{display:flex;flex-direction:column}.num dt{order:2;margin-top:8px;max-width:26ch}.num dd{margin:0;font:400 clamp(58px,9vw,118px)/.9 Gasoek,Impact,sans-serif}
+@media (min-width:760px){.idea .top{grid-template-columns:1fr 1fr}.num{grid-template-columns:1.6fr 1fr 1fr;align-items:start}}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:23vw;gap:4px;background:#0d0b0a;padding:4px 0}
+.bento img{width:100%;height:100%;object-fit:cover}
+.bento :nth-child(1){grid-area:span 2/span 4}.bento :nth-child(2),.bento :nth-child(3){grid-area:span 2/span 2}.bento :nth-child(4){grid-area:span 2/span 3}.bento :nth-child(7),.bento :nth-child(8){grid-area:span 2/span 2}
+@media (min-width:760px){.bento{grid-template-columns:repeat(8,1fr);grid-auto-rows:11.5vw}.bento :nth-child(1){grid-area:span 4/span 4}.bento :nth-child(2){grid-area:span 2/span 2}.bento :nth-child(3){grid-area:span 2/span 2}.bento :nth-child(4){grid-area:span 2/span 3}.bento :nth-child(n+5){grid-area:span 1/span 1}.bento :nth-child(7),.bento :nth-child(8){grid-area:span 3/span 4}}
+.src{background:#0d0b0a;color:#fff;padding:12px var(--pad) 18px;font-size:14px}.src p{max-width:none}
+</style>
+<section class="band idea" id="idee"><div class="in">
+  <div class="top">
+    <h2><span data-l="de">Viele Bilder. Wenig Worte.</span><span data-l="en">Many pictures. Few words.</span></h2>
+    <div data-l="de"><p>Strange Folio ist eine Reihe großer Bildbände. Jeder Band gehört einem Menschen, der die Welt anders gezeichnet hat: Trollmaler, Kerkerbauer, Quallenforscher, Drachenzeichner.</p><p>Vorne steht kurz, wer das war und wie gearbeitet wurde. Danach haben die Bilder das Sagen.</p></div>
+    <div data-l="en"><p>Strange Folio is a series of large art books. Each volume belongs to one person who drew the world differently: painters of trolls, builders of prisons, students of jellyfish, makers of dragons.</p><p>A few pages at the front tell you who they were and how they worked. After that, the pictures do the talking.</p></div>
+  </div>
+  <dl class="num">
+    <div><dt><span data-l="de">Werke in jedem Band</span><span data-l="en">works in every volume</span></dt><dd>80–150</dd></div>
+    <div><dt><span data-l="de">Figur, die aus jedem Künstlercover ausbricht</span><span data-l="en">figure breaking out of every artist cover</span></dt><dd>1</dd></div>
+    <div><dt><span data-l="de">Erklärungen auf den Bildseiten</span><span data-l="en">captions on the picture pages</span></dt><dd>0</dd></div>
+  </dl>
+</div></section>
+<div class="bento" id="bento"></div>
+<div class="src"><p><span data-l="de">Alle Bilder: John Bauer, 1907 bis 1915. Im Buch stehen Titel und Quellen gesammelt am Ende.</span><span data-l="en">All pictures: John Bauer, 1907 to 1915. In the book, titles and sources are listed together at the back.</span></p></div>
+
+<style>
+.col{background:#f4eee2;color:#17201b}.col .in{display:grid;gap:36px clamp(32px,6vw,96px);align-items:center}
+.col img{width:min(100%,460px);margin:auto;box-shadow:0 18px 40px #0003}.col p{margin-top:22px}
+.col ul{list-style:none;margin:34px 0 0;padding:0}.col li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;border-top:2px solid}.col li b{font:400 clamp(26px,3.4vw,42px)/1 Gasoek,Impact,sans-serif}
+@media (min-width:760px){.col .in{grid-template-columns:6fr 5fr}.col img{order:2}}
+.mus{background:#141113;color:#fff}.mus .in{display:grid;gap:32px clamp(32px,6vw,96px)}.mus p+p{margin-top:1em}
+.mail{display:inline-block;margin-top:26px;font-weight:700;font-size:clamp(18px,2.6vw,28px);overflow-wrap:anywhere}
+@media (min-width:760px){.mus .in{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band col" id="collections"><div class="in">
+  <img src="img/cover-trolle.webp" alt="Cover: Trolle" width="760" height="1075" loading="lazy">
+  <div>
+    <h2><span data-l="de">Ein Thema, viele Hände</span><span data-l="en">One subject, many hands</span></h2>
+    <p data-l="de">In den Collections treffen sich Künstler, die sich nie begegnet sind. Auf dem Cover gehört jeder Buchstabe jemand anderem. Dazu kommen kurze alte Märchen und Gedichte, von uns neu übersetzt.</p>
+    <p data-l="en">The Collections bring together artists who never met. On the cover, every letter belongs to someone else. Between the pictures you will find short old tales and poems in new translations.</p>
+    <ul>
+      <li><b><span data-l="de">Trolle</span><span data-l="en">Trolls</span></b><span data-l="de">In Vorbereitung</span><span data-l="en">In preparation</span></li>
+      <li><b><span data-l="de">Zwerge</span><span data-l="en">Dwarfs</span></b><span data-l="de">Idee</span><span data-l="en">Idea</span></li>
+      <li><b><span data-l="de">Monster</span><span data-l="en">Monsters</span></b><span data-l="de">Idee</span><span data-l="en">Idea</span></li>
+    </ul>
+  </div>
+</div></section>
+<section class="band mus" id="museen"><div class="in">
+  <h2><span data-l="de">Für Museen und Archive</span><span data-l="en">For museums and archives</span></h2>
+  <div>
+    <div data-l="de"><p>Wir suchen die besten Scans gemeinfreier Werke, möglichst direkt aus den Häusern, die sie bewahren.</p><p>Jedes Werk erscheint im Quellenverzeichnis mit Sammlung, Inventarnummer und dem Bildnachweis, den Sie vorgeben. Geplant ist der Verkauf in Deutschland.</p></div>
+    <div data-l="en"><p>We are looking for the best scans of public domain works, ideally straight from the institutions that keep them.</p><p>Every work is listed at the back of the book with its collection, inventory number and the credit line you specify. The books are planned for sale in Germany.</p></div>
+    <a class="mail" href="mailto:images@strangefolio.de">images@strangefolio.de</a>
+  </div>
+</div></section>
+
+<style>
+footer{background:#141113;color:#fff;padding:0 var(--pad) 40px;font-size:15px}footer .in{border-top:2px solid #fff4;padding-top:20px}
+footer details{border-bottom:1px solid #fff3}footer summary{padding:12px 0;font-weight:700;cursor:pointer}footer details>div{padding:0 0 22px}footer details p{margin-bottom:.9em}mark{background:#ffd21a;color:#141113;padding:0 .3em}
+footer small{display:block;margin-top:22px;font-size:14px}
+</style>
+<footer><div class="in">
+  <details id="impressum"><summary><span data-l="de">Impressum</span><span data-l="en">Legal notice</span></summary><div>
+    <p><span data-l="de">Angaben gemäß § 5 DDG</span><span data-l="en">Information according to § 5 DDG (Germany)</span></p>
+    <p>TCS.H_<br>Sebastian Werner<br>c/o artloft.berlin<br><span data-l="de">Hof 3, Aufgang 2, Ebene -1</span><span data-l="en">Courtyard 3, staircase 2, level -1</span><br>Gerichtstr. 23<br>13347 Berlin<span data-l="en">, Germany</span></p>
+    <p>E-Mail: hello@strangefolio.de<br><span data-l="de">Telefon</span><span data-l="en">Phone</span>: <a href="tel:+4915234067146">+49 152 34067146</a></p>
+  </div></details>
+  <details id="datenschutz"><summary><span data-l="de">Datenschutz</span><span data-l="en">Privacy</span></summary><div>
+    <div data-l="de"><p><b>Verantwortlich:</b> TCS.H_, Sebastian Werner, Anschrift und Kontakt siehe Impressum.</p><p><b>Keine Cookies, kein Tracking:</b> Diese Seite setzt keine Cookies, verfolgt keine Besucher und lädt nichts von fremden Servern. Auch die Schriften liegen auf dieser Seite. Wenn du die Sprache umschaltest, merkt sich das nur dein Browser. Du kannst es dort jederzeit löschen.</p><p><b>Hosting:</b> Die Seite liegt bei GitHub Pages, einem Dienst der GitHub B.V. (Niederlande) und der GitHub, Inc. (USA). Beim Aufruf speichert GitHub die IP-Adresse aus Sicherheitsgründen. Außerdem fallen technische Daten wie Zeitpunkt, aufgerufene Datei und Browser an. Wie lange GitHub sie aufbewahrt, legt GitHub selbst fest, wir haben darauf keinen Zugriff. Die Daten können in die USA übertragen werden. Dafür ist GitHub nach dem EU-US Data Privacy Framework zertifiziert. Mehr dazu in der <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">Datenschutzerklärung von GitHub</a>. Grundlage ist das berechtigte Interesse an einer sicheren und stabilen Seite (Art. 6 Abs. 1 lit. f DSGVO).</p><p><b>Wenn du schreibst oder anrufst:</b> Deine Angaben werden nur genutzt, um dein Anliegen zu bearbeiten (Art. 6 Abs. 1 lit. b oder f DSGVO). Sie werden gelöscht, sobald sie dafür nicht mehr nötig sind und keine gesetzliche Aufbewahrungspflicht besteht. Die Postfächer liegen bei der IONOS SE, Elgendorfer Str. 57, 56410 Montabaur.</p><p><b>Deine Rechte:</b> Du kannst Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Übertragung deiner Daten verlangen. <b>Einer Verarbeitung aus berechtigtem Interesse kannst du jederzeit widersprechen.</b> Eine E-Mail an hello@strangefolio.de genügt. Du kannst dich außerdem bei einer Aufsichtsbehörde beschweren, in Berlin bei der Berliner Beauftragten für Datenschutz und Informationsfreiheit.</p></div>
+    <div data-l="en"><p><b>Controller:</b> TCS.H_, Sebastian Werner, address and contact as in the legal notice.</p><p><b>No cookies, no tracking:</b> This site sets no cookies, does not track visitors and loads nothing from third-party servers. The fonts are stored on this site as well. If you switch the language, only your browser remembers it. You can delete that there at any time.</p><p><b>Hosting:</b> The site runs on GitHub Pages, a service of GitHub B.V. (Netherlands) and GitHub, Inc. (USA). When you open it, GitHub stores the IP address for security purposes. Technical data such as time, requested file and browser is processed as well. GitHub decides how long it is kept, and we have no access to it. The data may be transferred to the USA. GitHub is certified for this under the EU-US Data Privacy Framework. More in the <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">GitHub privacy statement</a>. The basis is the legitimate interest in a secure and stable site (Art. 6(1)(f) GDPR).</p><p><b>If you write or call:</b> Your details are used only to deal with your request (Art. 6(1)(b) or (f) GDPR). They are deleted once they are no longer needed for it and no legal duty to keep them applies. The mailboxes are hosted by IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany.</p><p><b>Your rights:</b> You can ask for access, correction, deletion, restriction of processing and a portable copy of your data. <b>You can object at any time to processing based on legitimate interest.</b> An email to hello@strangefolio.de is enough. You can also complain to a supervisory authority, in Berlin the Berlin Commissioner for Data Protection and Freedom of Information.</p></div>
+  </div></details>
+  <small>Strange Folio</small>
+</div></footer>
+
+<script>
+{
+// Bände: Nummer, Name, Titel, Grund, Schrift, Strich, Text, Buchrückenbreite, Satz deutsch, Satz englisch
+const V=[
+['001','John Bauer','The Silent Forest','#0b3325','#ff9f1a','#06261a','#fff',58,'Trolle, Moos und ein Wald, der zuhört.','Trolls, moss and a forest that listens.'],
+['002','Albert Robida','Visions of Tomorrow','#1746d1','#ffd21a','#0e123c','#fff',52,'Das 20. Jahrhundert, gezeichnet, bevor es begann.','The twentieth century, drawn before it began.'],
+['003','Arthur Rackham','The Enchanted World','#5a1846','#ffb59e','#3d0c2e','#fff',60,'Feen mit eigenem Willen und Bäume mit Gesichtern.','Fairies with a will of their own and trees with faces.'],
+['004','Ernst Haeckel','The Geometry of Life','#00626e','#ffb08f','#062f38','#fff',54,'Quallen, Strahlentierchen und die Baupläne des Lebens.','Jellyfish, radiolarians and the blueprints of life.'],
+['005','Edmund Dulac','Dreams of the Orient','#1d1a5c','#3fd0b6','#141149','#fff',50,'Märchen aus tausendundeiner blauen Nacht.','Tales from a thousand and one blue nights.'],
+['006','Giovanni Battista Piranesi','Imaginary Architecture','#7c2a10','#ffa04d','#2b0f06','#fff',62,'Kerker, die niemand je gebaut hat.','Prisons that nobody ever built.'],
+['007','Hugo Simberg','Between Life and Death','#6242b3','#d9e24a','#17121f','#fff',48,'Hier gießt der Tod die Blumen.','Here, Death waters the flowers.'],
+['008','Maria Sibylla Merian','Metamorphosis','#14663f','#ffd0d2','#5c0820','#fff',56,'Vom Ei zum Falter, auf der Pflanze, von der er lebt.','From egg to moth, on the plant it lives on.'],
+['009','Utagawa Kuniyoshi','Spirits of Japan','#cf2214','#b9dff2','#101a33','#fff',60,'Riesenskelette, Geister und Krieger.','Giant skeletons, ghosts and warriors.'],
+['010','Theodor Kittelsen','Nordic Shadows','#131d26','#c4e6df','#1b3a44','#fff',50,'Der Berg hat ein Auge, und es ist offen.','The mountain has an eye, and it is open.'],
+['011','Anna Atkins','The Blue Archive','#0a2450','#6fb7e8','#0a2450','#fff',48,'Algen und Farne, vom Sonnenlicht gezeichnet.','Algae and ferns, drawn by sunlight.'],
+['012','Gustave Doré','The Theatre of Dreams','#141113','#ff5238','#2a0604','#fff',62,'Märchen, Wälder und das ganz große Drama.','Fairy tales, forests and drama on the grandest scale.'],
+['013','Sidney Sime','The Edge of the World','#3a2a06','#f2b81f','#2a1d04','#fff',50,'Götter und Schiffe vom Rand der Welt.','Gods and ships from the edge of the world.'],
+['014','Henry Justice Ford','The Dragon Hours','#f7b7cf','#e23a7d','#2f0a22','#2f0a22',54,'Drachen, Zelte und Burgen für lange Abende.','Dragons, tents and castles for long evenings.']];
+const $=i=>document.getElementById(i),H=document.documentElement;let n=0,run=0;
+const load=s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=s});
+$('row').innerHTML=V.map((v,i)=>{return `<button class="sp" id="band-${v[0]}" data-i="${i}" aria-pressed="false" aria-label="${v[0]} ${v[1]}, ${v[2]}" style="background:${v[3]};color:${v[4]}"><img src="img/spine-${v[0]}.webp" alt=""><i>${v[0]}</i></button>`}).join('');
+$('bento').innerHTML=['a','b','c','d','e','f','g','h'].map(k=>`<img src="img/bento-${k}.webp" alt="John Bauer" loading="lazy">`).join('');
+function text(){const v=V[n],de=H.lang==='de';$('no').textContent=v[0]+'\u2003'+v[2];$('artist').textContent=v[1];$('lead').textContent=v[de?8:9];$('cover').alt=(de?'Cover von Band ':'Cover of volume ')+v[0]+', '+v[1]}
+async function pick(i,scroll){n=(i+V.length)%V.length;const v=V[n],t=++run,h=$('hero');
+  document.querySelectorAll('.sp').forEach((b,j)=>b.setAttribute('aria-pressed',j===n));
+  const b=$('band-'+v[0]),s=$('regal');s.scrollTo({left:b.offsetLeft-(s.clientWidth-b.offsetWidth)/2,behavior:scroll?'smooth':'auto'});
+  h.classList.add('swap');await Promise.all([load(`img/fill-${v[0]}.webp`),load(`img/fig-${v[0]}.webp`),load(`img/cover-${v[0]}.webp`)]);if(t!==run)return;
+  const c=H.style;c.setProperty('--bg',v[3]);c.setProperty('--le',v[4]);c.setProperty('--st',v[5]);c.setProperty('--tx',v[6]);c.setProperty('--fill',`url(img/fill-${v[0]}.webp)`);
+  $('fig').src=`img/fig-${v[0]}.webp`;$('cover').src=`img/cover-${v[0]}.webp`;text();h.classList.remove('swap')}
+function lang(l,save){H.lang=l;$('lang-de').setAttribute('aria-pressed',l==='de');$('lang-en').setAttribute('aria-pressed',l==='en');text();if(save)try{localStorage.setItem('sf-lang',l)}catch(e){}}
+$('row').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)pick(+b.dataset.i,true)});
+$('row').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();pick(n+d,true);$('band-'+V[n][0]).focus({preventScroll:true})}});
+$('prev').onclick=()=>pick(n-1,true);$('next').onclick=()=>pick(n+1,true);
+$('lang-de').onclick=()=>lang('de',true);$('lang-en').onclick=()=>lang('en',true);
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('sf-lang')}catch(e){}
+lang(l==='en'||l==='de'?l:(navigator.language||'de').startsWith('de')?'de':'en');
+const at=()=>V.findIndex(v=>location.hash==='#band-'+v[0]);pick(Math.max(0,at()));addEventListener('hashchange',()=>{if(at()>=0)pick(at(),true)});
+}
+</script>
+</body>
+</html>
